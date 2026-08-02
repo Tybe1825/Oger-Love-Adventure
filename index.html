@@ -46,7 +46,7 @@
             background-position: bottom center;
         }
 
-        /* Karakterler ve Yürüme Animasyonu */
+        /* Karakterler ve Yürüme Animasyonu (Masaüstü Standart) */
         #rumeysa {
             width: 160px; height: 210px;
             background-image: url('rumeysa.png');
@@ -63,6 +63,11 @@
             transform: scaleX(var(--dir));
         }
 
+        .item {
+            width: 120px; height: 120px;
+            z-index: 8;
+        }
+
         /* Zıplama (Yürüme) Efekti */
         @keyframes walkAnim {
             0% { transform: translateY(0px) scaleX(var(--dir)); }
@@ -72,11 +77,6 @@
 
         .walking {
             animation: walkAnim 0.3s infinite;
-        }
-
-        .item {
-            width: 120px; height: 120px;
-            z-index: 8;
         }
 
         /* Arayüzler ve Menüler */
@@ -123,6 +123,8 @@
             box-sizing: border-box;
             line-height: 1.6;
             font-size: 12px;
+            overflow-y: auto;
+            max-height: 95vh;
         }
 
         button {
@@ -137,54 +139,6 @@
             font-size: 12px;
         }
         button:hover { background: #ff4757; }
-
-        /* Mobil Kontroller - GÜNCELLENMİŞ KISIM */
-        #mobile-controls {
-            position: absolute;
-            bottom: 12%; /* Y ekseninde yukarı alındı (eskiden 20px'di) */
-            width: 100%;
-            display: none;
-            justify-content: space-between;
-            padding: 0 30px;
-            box-sizing: border-box;
-            z-index: 50;
-        }
-
-        .btn-group { display: flex; gap: 15px; } /* Butonlar arası mesafe açıldı */
-        
-        .control-btn {
-            width: 85px; /* Boyut büyütüldü */
-            height: 85px; /* Boyut büyütüldü */
-            background: rgba(255, 255, 255, 0.7); /* Transparanlık hafif artırıldı */
-            border: 3px solid white;
-            border-radius: 50%;
-            font-size: 32px; /* Ok işaretleri büyütüldü */
-            display: flex; justify-content: center; align-items: center;
-            color: #000;
-        }
-        
-        .action-btn { 
-            width: 130px; /* İncele butonu genişletildi */
-            border-radius: 25px; 
-            font-size: 16px; /* Yazı büyütüldü */
-            background: rgba(255, 107, 107, 0.9); 
-            color: white;
-        }
-
-        /* Ekranı yan çevirince (Landscape) butonların tam ele oturması için ekstra ayar */
-        @media (orientation: landscape) and (max-height: 500px) {
-            #mobile-controls {
-                bottom: 18%; /* Yan ekranda başparmaklara daha yakın olması için biraz daha yukarı alındı */
-                padding: 0 50px; /* Kenarlardan daha içe alındı */
-            }
-            .control-btn {
-                width: 90px;
-                height: 90px;
-            }
-            .action-btn {
-                width: 140px;
-            }
-        }
 
         /* Mektup Ekranı */
         #letter-screen .letter-wrapper {
@@ -215,11 +169,6 @@
             border: 3px solid #333;
         }
 
-        @media (max-width: 600px) {
-            #letter-screen .letter-wrapper { padding: 20px; }
-            #letter-screen .text-content { font-size: 10px; padding: 15px; }
-        }
-
         #efe-bubble {
             margin-top: 20px;
             padding: 15px;
@@ -236,6 +185,82 @@
             border: 4px solid #fff;
             margin-bottom: 15px;
             display: none;
+        }
+
+        /* MOBİL KONTROLLER - STANDART */
+        #mobile-controls {
+            position: absolute;
+            bottom: 12%; 
+            width: 100%;
+            display: none;
+            justify-content: space-between;
+            padding: 0 30px;
+            box-sizing: border-box;
+            z-index: 50;
+        }
+
+        .btn-group { display: flex; gap: 15px; } 
+        
+        .control-btn {
+            width: 85px; 
+            height: 85px; 
+            background: rgba(255, 255, 255, 0.7); 
+            border: 3px solid white;
+            border-radius: 50%;
+            font-size: 32px; 
+            display: flex; justify-content: center; align-items: center;
+            color: #000;
+        }
+        
+        .action-btn { 
+            width: 130px; 
+            border-radius: 25px; 
+            font-size: 16px; 
+            background: rgba(255, 107, 107, 0.9); 
+            color: white;
+        }
+
+        /* ---------------------------------------------------- */
+        /* MOBİL CİHAZA ÖZEL ÖLÇEKLENDİRME (.mobile-mode Sınıfı)*/
+        /* ---------------------------------------------------- */
+        
+        /* Karakter ve Objeleri Küçült */
+        .mobile-mode #rumeysa { width: 96px; height: 126px; }
+        .mobile-mode #efe { width: 84px; height: 108px; }
+        .mobile-mode .item { width: 72px; height: 72px; }
+
+        /* Mobil Ekran İçi Uyarıyı Küçült */
+        .mobile-mode #interaction-prompt { font-size: 10px; padding: 10px; top: 5%; }
+
+        /* Yan çevrildiğinde her şeyin tam sığması için UI ayarlamaları */
+        @media (orientation: landscape) {
+            .mobile-mode .box {
+                padding: 10px;
+                font-size: 9px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+            }
+            .mobile-mode .box h3 { font-size: 10px !important; margin: 5px 0; }
+            .mobile-mode #question-image { max-height: 80px; margin-bottom: 5px; }
+            .mobile-mode button { padding: 8px 12px; font-size: 9px; margin: 5px; }
+            
+            /* Soru Şıkları Yan Yana Dursun Diye */
+            .mobile-mode #q-options { display: flex; flex-direction: row; }
+            
+            /* Efe Baloncuğu Daha Kompakt */
+            .mobile-mode #efe-bubble { margin-top: 5px; padding: 8px; font-size: 8px; display: flex; align-items: center; gap: 5px; }
+            .mobile-mode #efe-bubble p { margin: 0; }
+            
+            /* Mektup Ekranını Sığdır */
+            .mobile-mode #letter-screen .letter-wrapper { padding: 15px; max-height: 95vh; }
+            .mobile-mode #letter-screen .text-content { max-height: 60vh; font-size: 8px; line-height: 1.6; padding: 12px; }
+
+            /* Mobil Butonlar Tam Parmak Hizasında */
+            .mobile-mode #mobile-controls { bottom: 8%; padding: 0 40px; }
+            .mobile-mode .control-btn { width: 65px; height: 65px; font-size: 24px; }
+            .mobile-mode .action-btn { width: 110px; font-size: 13px; }
         }
     </style>
 </head>
@@ -291,8 +316,10 @@
             
             <div id="efe-bubble">
                 <p><b>Efe:</b> İpucu ister misin?</p>
-                <button onclick="showHint()" style="padding:10px; font-size:10px;">Evet</button>
-                <button onclick="closeHint()" style="padding:10px; font-size:10px;">Hayır</button>
+                <div>
+                    <button onclick="showHint()" style="padding:8px; font-size:10px;">Evet</button>
+                    <button onclick="closeHint()" style="padding:8px; font-size:10px;">Hayır</button>
+                </div>
             </div>
             <div id="efe-hint-text" class="hidden" style="color:#0288d1; margin-top:10px; font-weight:bold; font-size:12px;"></div>
         </div>
@@ -355,6 +382,11 @@
 
         function selectDevice(device) {
             isMobile = (device === 'mobile');
+            if (isMobile) {
+                // Sadece mobil seçildiğinde eklenen özel küçültme sınıfı
+                document.body.classList.add('mobile-mode');
+            }
+
             document.getElementById('device-screen').classList.add('hidden');
             document.getElementById('letter-screen').classList.remove('hidden');
             
@@ -449,11 +481,12 @@
             if (rumeysaMoving) rumeysaEl.classList.add('walking');
             else rumeysaEl.classList.remove('walking');
 
-            // Efe Takip Hareketi ve Yönü
+            // Karakter boyutlarına göre dinamik takip mesafesi
+            let followDist = isMobile ? 80 : 130; 
             let distance = rumeysaX - efeX;
             let efeMoving = false;
 
-            if (Math.abs(distance) > 130) {
+            if (Math.abs(distance) > followDist) {
                 efeMoving = true;
                 if (distance > 0) {
                     efeX += speed * 0.85;
@@ -468,7 +501,9 @@
             if (efeMoving) efeEl.classList.add('walking');
             else efeEl.classList.remove('walking');
 
-            worldX = -rumeysaX + window.innerWidth / 2;
+            // Kamerayı ortalamak için karakter boyutunu hesaba kat
+            let rumeysaWidth = isMobile ? 96 : 160;
+            worldX = -(rumeysaX + (rumeysaWidth / 2)) + window.innerWidth / 2;
             if (worldX > 0) worldX = 0; 
             if (worldX < -(4000 - window.innerWidth)) worldX = -(4000 - window.innerWidth); 
         }
@@ -481,11 +516,17 @@
 
         function checkCollisions() {
             let foundItem = null;
-            let rumeysaCenter = rumeysaX + 80;
+            
+            // Çarpışma algılayıcıları da mobil/pc boyutlarına göre uyarlandı
+            let rumeysaWidth = isMobile ? 96 : 160;
+            let itemWidth = isMobile ? 72 : 120;
+            let interactionRange = isMobile ? 70 : 100;
+            
+            let rumeysaCenter = rumeysaX + (rumeysaWidth / 2);
             
             items.forEach(item => {
-                let itemCenter = item.x + 60;
-                if (!item.solved && Math.abs(rumeysaCenter - itemCenter) < 100) {
+                let itemCenter = item.x + (itemWidth / 2);
+                if (!item.solved && Math.abs(rumeysaCenter - itemCenter) < interactionRange) {
                     foundItem = item;
                 }
             });
@@ -519,7 +560,7 @@
                 imgEl.style.display = 'none';
             }
 
-            document.getElementById('efe-bubble').style.display = 'inline-block';
+            document.getElementById('efe-bubble').style.display = 'inline-flex';
             document.getElementById('efe-hint-text').classList.add('hidden');
             document.getElementById('efe-hint-text').innerText = 'İpucu: ' + item.hint;
 
@@ -564,4 +605,4 @@
         }
     </script>
 </body>
-</html> 
+</html>
