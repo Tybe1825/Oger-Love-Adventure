@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Oger Love Adventure</title>
+    <style>
+        /* Genel Ayarlar ve Font */
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #87CEEB;
+            font-family: 'Press Start 2P', monospace;
+            user-select: none;
+            touch-action: none;
+        }
+
+        /* Oyun Arka Planı */
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-image: url('arkaplan.png');
+            background-size: 100% 100%;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        #world {
+            position: absolute;
+            width: 4000px; 
+            height: 100%;
+            bottom: 0;
+            left: 0;
+            transition: left 0.1s linear;
+        }
+
+        .sprite {
+            position: absolute;
+            bottom: 8%;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: bottom center;
+        }
+
+        /* Karakterler ve Yürüme Animasyonu */
+        #rumeysa {
+            width: 160px; height: 210px;
+            background-image: url('rumeysa.png');
+            z-index: 10;
+            --dir: 1; /* Yön değişkeni (1 sağ, -1 sol) */
+            transform: scaleX(var(--dir)); 
+        }
+
+        #efe {
+            width: 140px; height: 180px;
+            background-image: url('efe.png');
+            z-index: 9;
+            --dir: 1;
+            transform: scaleX(var(--dir));
+        }
+
+        /* Zıplama (Yürüme) Efekti */
+        @keyframes walkAnim {
+            0% { transform: translateY(0px) scaleX(var(--dir)); }
+            50% { transform: translateY(-15px) scaleX(var(--dir)); }
+            100% { transform: translateY(0px) scaleX(var(--dir)); }
+        }
+
+        .walking {
+            animation: walkAnim 0.3s infinite;
+        }
+
+        .item {
+            width: 120px; height: 120px;
+            z-index: 8;
+        }
+
+        /* Arayüzler ve Menüler */
+        #interaction-prompt {
+            position: absolute;
+            top: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+            text-align: center;
+            line-height: 1.5;
+            z-index: 20;
+            font-size: 14px;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            color: white;
+            text-align: center;
+        }
+
+        .hidden { display: none !important; }
+
+        .box {
+            background: #fff;
+            color: #000;
+            padding: 20px;
+            border: 4px solid #444;
+            border-radius: 10px;
+            width: 85%;
+            max-width: 700px;
+            box-sizing: border-box;
+            line-height: 1.6;
+            font-size: 12px;
+        }
+
+        button {
+            font-family: 'Press Start 2P', monospace;
+            background: #ff6b6b;
+            color: white;
+            border: 4px solid #c0392b;
+            padding: 15px 20px;
+            margin: 10px;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+        button:hover { background: #ff4757; }
+
+        /* Mobil Kontroller */
+        #mobile-controls {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            display: none;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-sizing: border-box;
+            z-index: 50;
+        }
+
+        .btn-group { display: flex; gap: 10px; }
+        .control-btn {
+            width: 60px; height: 60px;
+            background: rgba(255, 255, 255, 0.5);
+            border: 2px solid white;
+            border-radius: 50%;
+            font-size: 24px;
+            display: flex; justify-content: center; align-items: center;
+            color: #000;
+        }
+        .action-btn { width: 90px; border-radius: 20px; font-size: 12px; background: rgba(255, 107, 107, 0.9); color: white;}
+
+        /* Mektup Ekranı */
+        #letter-screen .letter-wrapper {
+            background-image: url('mektup.png');
+            background-size: 100% 100%;
+            background-position: center;
+            background-repeat: no-repeat;
+            padding: 40px;
+            max-height: 80vh;
+            width: 90%;
+            max-width: 800px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #letter-screen .text-content {
+            background-color: rgba(255, 255, 255, 0.90);
+            padding: 20px;
+            border-radius: 10px;
+            color: #000;
+            font-size: 12px;
+            line-height: 1.8;
+            text-align: left;
+            max-height: 65vh;
+            overflow-y: auto;
+            border: 3px solid #333;
+        }
+
+        @media (max-width: 600px) {
+            #letter-screen .letter-wrapper { padding: 20px; }
+            #letter-screen .text-content { font-size: 10px; padding: 15px; }
+        }
+
+        #efe-bubble {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e1f5fe;
+            border: 2px dashed #0288d1;
+            border-radius: 10px;
+            display: inline-block;
+            font-size: 10px;
+        }
+
+        #question-image {
+            max-width: 100%;
+            max-height: 200px;
+            border: 4px solid #fff;
+            margin-bottom: 15px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" src="muzik.mp3" loop></audio>
+
+    <div id="device-screen" class="overlay">
+        <h2>Oger Love Adventure</h2>
+        <p>Lütfen cihazı seçin:</p>
+        <div>
+            <button onclick="selectDevice('pc')">Bilgisayar</button>
+            <button onclick="selectDevice('mobile')">Mobil/Tablet</button>
+        </div>
+    </div>
+
+    <div id="letter-screen" class="overlay hidden">
+        <div class="letter-wrapper">
+            <div class="text-content">
+                <p>Kadınım öncelikle büyük bir heyecanla sana günlerdir hazırladığım o projemi sunuyorum bu oyunu hem 1 Ağustos dünya kız arkadaşlar günü ve 4 Ağustos yıl dönümümüz için hazırladım oyunumuzda 3 adet eşya olacak hediye kutusu, fotoğraf makinesi ve civciv buradaki soruları doğru cevaplayarak yolumuza devam edeceğiz soruları çözerken sana yardım edeceğim ve ipucular sunacağım bu oyunda hayatımızda çıkacak olan tüm sorunları el ele verip herşeyi çözebileceğimizide göstermek istiyorum kadınım seni herşeyden çok seviyorum umarım oyunu oynarken keyifli vakit geçirirsin<br><br>-seni herşeyden çok seven kocan</p>
+            </div>
+        </div>
+        <button onclick="startGame()">Mektubu Kapat & Başla</button>
+    </div>
+
+    <div id="game-container">
+        <div id="world">
+            <div id="efe" class="sprite"></div>
+            <div id="rumeysa" class="sprite"></div>
+        </div>
+
+        <div id="interaction-prompt">
+            Etkileşime geçmek için <br><br> <b id="prompt-key">W veya Boşluk</b> tuşuna bas!
+        </div>
+
+        <div id="mobile-controls">
+            <div class="btn-group">
+                <div class="control-btn" id="btn-left">◀</div>
+                <div class="control-btn" id="btn-right">▶</div>
+            </div>
+            <div class="control-btn action-btn" id="btn-action">İncele</div>
+        </div>
+    </div>
+
+    <div id="question-screen" class="overlay hidden">
+        <div class="box">
+            <img id="question-image" src="" alt="Anı Fotoğrafı">
+            <h3 id="q-text" style="font-size:14px;">Soru Metni</h3>
+            <div id="q-options">
+                <button id="opt-A" onclick="checkAnswer('A')">A Şıkkı</button>
+                <button id="opt-B" onclick="checkAnswer('B')">B Şıkkı</button>
+            </div>
+            
+            <div id="efe-bubble">
+                <p><b>Efe:</b> İpucu ister misin?</p>
+                <button onclick="showHint()" style="padding:10px; font-size:10px;">Evet</button>
+                <button onclick="closeHint()" style="padding:10px; font-size:10px;">Hayır</button>
+            </div>
+            <div id="efe-hint-text" class="hidden" style="color:#0288d1; margin-top:10px; font-weight:bold; font-size:12px;"></div>
+        </div>
+    </div>
+
+    <div id="correct-screen" class="overlay hidden">
+        <div class="box" style="text-align: center; border-color: #2ecc71;">
+            <h2 style="color: #27ae60;">Cevap Doğru!</h2>
+            <p>Harika gidiyorsun.</p>
+            <button style="background: #2ecc71; border-color: #27ae60;" onclick="continueGame()">Devam Et</button>
+        </div>
+    </div>
+
+    <div id="wrong-screen" class="overlay hidden">
+        <div class="box" style="text-align: center; border-color: #e74c3c;">
+            <h2 style="color: #c0392b;">Cevap Yanlış!</h2>
+            <button onclick="location.reload()">Sayfayı Yenile</button>
+        </div>
+    </div>
+
+    <div id="victory-screen" class="overlay hidden">
+        <div class="box" style="text-align: center;">
+            <p>kadınım tüm soruları doğru cevaplayacağından adım kadar emindim her zaman olduğu gibi beni yine o müthiş zekanla büyülüyosun bu oyun sayesinde sorun her ne olursa olsun her zaman yanında olduğumu ve el ele verdiğimizde çözemeyeceğimiz hiçbir sorun olmadığını tekrar belirtmek isterim nice 5 ci ayımıza nice bir ömüre kadınım muahhhh</p>
+        </div>
+    </div>
+
+    <script>
+        let isMobile = false;
+        let gameState = 'START'; 
+        
+        let rumeysaX = 300;
+        let efeX = 120;
+        let worldX = 0;
+        const speed = 7;
+        
+        const keys = { left: false, right: false, action: false };
+
+        const items = [
+            { 
+                id: 'hediye', x: 1200, img: 'hediye.png', solved: false, 
+                question: 'Yüzüğümüzü hangi günde taktık?', 
+                optA: '23 Haziran 2026', optB: '28 Haziran 2026', correct: 'A', 
+                hint: 'Sınavdan hemen sonraydı', hasImage: false
+            },
+            { 
+                id: 'kamera', x: 2200, img: 'kamera.png', solved: false, 
+                question: 'Bu fotoğrafı nerede çektik?', 
+                optA: 'Dönercide', optB: 'Sushicide', correct: 'A', 
+                hint: 'o gün canımız çiğ birşeyler çekmemişti', hasImage: true, imageSrc: 'fotograf.png'
+            },
+            { 
+                id: 'civciv', x: 3200, img: 'civciv.png', solved: false, 
+                question: 'Civcivimizin adı nedir?', 
+                optA: 'Defne kuş', optB: 'Oger', correct: 'A', 
+                hint: '...." kuş', hasImage: false
+            }
+        ];
+
+        let currentActiveItem = null;
+
+        function selectDevice(device) {
+            isMobile = (device === 'mobile');
+            document.getElementById('device-screen').classList.add('hidden');
+            document.getElementById('letter-screen').classList.remove('hidden');
+            
+            const bgMusic = document.getElementById('bg-music');
+            bgMusic.volume = 0.5;
+            bgMusic.play().catch(e => console.log("Müzik için etkileşim bekleniyor"));
+        }
+
+        function startGame() {
+            document.getElementById('letter-screen').classList.add('hidden');
+            gameState = 'PLAYING';
+            
+            if (isMobile) {
+                document.getElementById('mobile-controls').style.display = 'flex';
+                document.getElementById('prompt-key').innerText = 'İncele Butonuna';
+            }
+            
+            initWorld();
+            gameLoop();
+        }
+
+        function initWorld() {
+            const worldDiv = document.getElementById('world');
+            items.forEach((item, index) => {
+                let el = document.createElement('div');
+                el.className = 'sprite item';
+                el.style.left = item.x + 'px';
+                el.style.backgroundImage = `url('${item.img}')`;
+                el.id = 'item-' + index;
+                worldDiv.appendChild(el);
+            });
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (gameState !== 'PLAYING') return;
+            if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') keys.left = true;
+            if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') keys.right = true;
+            if (e.key === 'w' || e.key === 'W' || e.key === ' ' || e.key === 'e') {
+                if (currentActiveItem) openQuestion(currentActiveItem);
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') keys.left = false;
+            if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') keys.right = false;
+        });
+
+        const btnLeft = document.getElementById('btn-left');
+        const btnRight = document.getElementById('btn-right');
+        const btnAction = document.getElementById('btn-action');
+
+        const addTouch = (elem, key) => {
+            elem.addEventListener('touchstart', (e) => { e.preventDefault(); keys[key] = true; });
+            elem.addEventListener('touchend', (e) => { e.preventDefault(); keys[key] = false; });
+        };
+        addTouch(btnLeft, 'left');
+        addTouch(btnRight, 'right');
+        
+        btnAction.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (currentActiveItem && gameState === 'PLAYING') openQuestion(currentActiveItem);
+        });
+
+        function gameLoop() {
+            if (gameState === 'PLAYING') {
+                updatePositions();
+                checkCollisions();
+                render();
+            }
+            requestAnimationFrame(gameLoop);
+        }
+
+        function updatePositions() {
+            const rumeysaEl = document.getElementById('rumeysa');
+            const efeEl = document.getElementById('efe');
+            
+            let rumeysaMoving = false;
+
+            // Rumeysa Hareketi ve Yönü
+            if (keys.left && rumeysaX > 50) {
+                rumeysaX -= speed;
+                rumeysaEl.style.setProperty('--dir', '-1'); // Sola bak
+                rumeysaMoving = true;
+            }
+            if (keys.right && rumeysaX < 3800) {
+                rumeysaX += speed;
+                rumeysaEl.style.setProperty('--dir', '1'); // Sağa bak
+                rumeysaMoving = true;
+            }
+
+            // Rumeysa için yürüme animasyonunu ekle/çıkar
+            if (rumeysaMoving) rumeysaEl.classList.add('walking');
+            else rumeysaEl.classList.remove('walking');
+
+
+            // Efe Takip Hareketi ve Yönü
+            let distance = rumeysaX - efeX;
+            let efeMoving = false;
+
+            if (Math.abs(distance) > 130) {
+                efeMoving = true;
+                if (distance > 0) {
+                    efeX += speed * 0.85;
+                    efeEl.style.setProperty('--dir', '1'); // Sağa bak
+                } else {
+                    efeX -= speed * 0.85;
+                    efeEl.style.setProperty('--dir', '-1'); // Sola bak
+                }
+            }
+
+            // Efe için yürüme animasyonunu ekle/çıkar
+            if (efeMoving) efeEl.classList.add('walking');
+            else efeEl.classList.remove('walking');
+
+
+            worldX = -rumeysaX + window.innerWidth / 2;
+            if (worldX > 0) worldX = 0; 
+            if (worldX < -(4000 - window.innerWidth)) worldX = -(4000 - window.innerWidth); 
+        }
+
+        function render() {
+            document.getElementById('rumeysa').style.left = rumeysaX + 'px';
+            document.getElementById('efe').style.left = efeX + 'px';
+            document.getElementById('world').style.transform = `translateX(${worldX}px)`;
+        }
+
+        function checkCollisions() {
+            let foundItem = null;
+            let rumeysaCenter = rumeysaX + 80;
+            
+            items.forEach(item => {
+                let itemCenter = item.x + 60;
+                if (!item.solved && Math.abs(rumeysaCenter - itemCenter) < 100) {
+                    foundItem = item;
+                }
+            });
+
+            currentActiveItem = foundItem;
+            const prompt = document.getElementById('interaction-prompt');
+            
+            if (currentActiveItem) prompt.style.display = 'block';
+            else prompt.style.display = 'none';
+        }
+
+        function openQuestion(item) {
+            gameState = 'QUESTION';
+            keys.left = false; keys.right = false; 
+            
+            // Soru sorulurken yürüme animasyonlarını durdur
+            document.getElementById('rumeysa').classList.remove('walking');
+            document.getElementById('efe').classList.remove('walking');
+
+            document.getElementById('interaction-prompt').style.display = 'none';
+            
+            document.getElementById('q-text').innerText = item.question;
+            document.getElementById('opt-A').innerText = 'A) ' + item.optA;
+            document.getElementById('opt-B').innerText = 'B) ' + item.optB;
+            
+            const imgEl = document.getElementById('question-image');
+            if (item.hasImage) {
+                imgEl.src = item.imageSrc;
+                imgEl.style.display = 'inline-block';
+            } else {
+                imgEl.style.display = 'none';
+            }
+
+            document.getElementById('efe-bubble').style.display = 'inline-block';
+            document.getElementById('efe-hint-text').classList.add('hidden');
+            document.getElementById('efe-hint-text').innerText = 'İpucu: ' + item.hint;
+
+            document.getElementById('question-screen').classList.remove('hidden');
+        }
+
+        function showHint() {
+            document.getElementById('efe-bubble').style.display = 'none';
+            document.getElementById('efe-hint-text').classList.remove('hidden');
+        }
+
+        function closeHint() {
+            document.getElementById('efe-bubble').style.display = 'none';
+        }
+
+        function checkAnswer(selectedOpt) {
+            if (selectedOpt === currentActiveItem.correct) {
+                currentActiveItem.solved = true;
+                document.getElementById('question-screen').classList.add('hidden');
+                
+                gameState = 'CORRECT';
+                document.getElementById('correct-screen').classList.remove('hidden');
+                
+            } else {
+                gameState = 'GAMEOVER';
+                document.getElementById('question-screen').classList.add('hidden');
+                document.getElementById('wrong-screen').classList.remove('hidden');
+            }
+        }
+
+        function continueGame() {
+            document.getElementById('correct-screen').classList.add('hidden');
+            
+            let allSolved = items.every(i => i.solved);
+            if (allSolved) {
+                gameState = 'GAMEOVER';
+                document.getElementById('victory-screen').classList.remove('hidden');
+            } else {
+                gameState = 'PLAYING';
+                currentActiveItem = null;
+            }
+        }
+    </script>
+</body>
+</html>
