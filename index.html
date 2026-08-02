@@ -138,29 +138,53 @@
         }
         button:hover { background: #ff4757; }
 
-        /* Mobil Kontroller */
+        /* Mobil Kontroller - GÜNCELLENMİŞ KISIM */
         #mobile-controls {
             position: absolute;
-            bottom: 20px;
+            bottom: 12%; /* Y ekseninde yukarı alındı (eskiden 20px'di) */
             width: 100%;
             display: none;
             justify-content: space-between;
-            padding: 0 20px;
+            padding: 0 30px;
             box-sizing: border-box;
             z-index: 50;
         }
 
-        .btn-group { display: flex; gap: 10px; }
+        .btn-group { display: flex; gap: 15px; } /* Butonlar arası mesafe açıldı */
+        
         .control-btn {
-            width: 60px; height: 60px;
-            background: rgba(255, 255, 255, 0.5);
-            border: 2px solid white;
+            width: 85px; /* Boyut büyütüldü */
+            height: 85px; /* Boyut büyütüldü */
+            background: rgba(255, 255, 255, 0.7); /* Transparanlık hafif artırıldı */
+            border: 3px solid white;
             border-radius: 50%;
-            font-size: 24px;
+            font-size: 32px; /* Ok işaretleri büyütüldü */
             display: flex; justify-content: center; align-items: center;
             color: #000;
         }
-        .action-btn { width: 90px; border-radius: 20px; font-size: 12px; background: rgba(255, 107, 107, 0.9); color: white;}
+        
+        .action-btn { 
+            width: 130px; /* İncele butonu genişletildi */
+            border-radius: 25px; 
+            font-size: 16px; /* Yazı büyütüldü */
+            background: rgba(255, 107, 107, 0.9); 
+            color: white;
+        }
+
+        /* Ekranı yan çevirince (Landscape) butonların tam ele oturması için ekstra ayar */
+        @media (orientation: landscape) and (max-height: 500px) {
+            #mobile-controls {
+                bottom: 18%; /* Yan ekranda başparmaklara daha yakın olması için biraz daha yukarı alındı */
+                padding: 0 50px; /* Kenarlardan daha içe alındı */
+            }
+            .control-btn {
+                width: 90px;
+                height: 90px;
+            }
+            .action-btn {
+                width: 140px;
+            }
+        }
 
         /* Mektup Ekranı */
         #letter-screen .letter-wrapper {
@@ -425,7 +449,6 @@
             if (rumeysaMoving) rumeysaEl.classList.add('walking');
             else rumeysaEl.classList.remove('walking');
 
-
             // Efe Takip Hareketi ve Yönü
             let distance = rumeysaX - efeX;
             let efeMoving = false;
@@ -444,7 +467,6 @@
             // Efe için yürüme animasyonunu ekle/çıkar
             if (efeMoving) efeEl.classList.add('walking');
             else efeEl.classList.remove('walking');
-
 
             worldX = -rumeysaX + window.innerWidth / 2;
             if (worldX > 0) worldX = 0; 
@@ -542,4 +564,4 @@
         }
     </script>
 </body>
-</html>
+</html> 
